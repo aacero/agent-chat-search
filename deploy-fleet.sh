@@ -2,6 +2,7 @@
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export PYTHONPATH="${SCRIPT_DIR}:${PYTHONPATH}"
 CONFIG_FILE="${HOME}/.config/agent-chat-search/config.toml"
 
 # Extract hosts and SSH settings from config

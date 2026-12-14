@@ -33,6 +33,7 @@ antigravity = true
 openclaw = true
 codex = true
 claude = true
+opencode = true
 
 [security]
 # Automatically scrub detected API keys, tokens, and private keys before indexing

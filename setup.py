@@ -2,9 +2,9 @@ from setuptools import setup, find_packages
 
 setup(
     name="agent-chat-search",
-    version="1.1.0",
+    version="1.3.0",
     author="Tony Acero",
-    description="Unified search across Hermes, Google Antigravity, and OpenClaw fleet chats",
+    description="Unified search across Hermes, Google Antigravity, OpenClaw, Codex, Claude Code, and OpenCode fleet chats",
     packages=find_packages(),
     entry_points={
         "console_scripts": [

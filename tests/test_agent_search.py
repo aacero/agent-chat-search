@@ -11,6 +11,7 @@ from agent_search.search import sanitize_fts5_query, SearchEngine
 from agent_search.schema import SCHEMA_SQL, init_db
 from agent_search.ingestors.agy import AntigravityIngestor
 from agent_search.ingestors.claude import ClaudeCodeIngestor
+from agent_search.ingestors.opencode import OpenCodeIngestor
 
 class TestConfig(unittest.TestCase):
     def test_default_config(self):
@@ -20,6 +21,7 @@ class TestConfig(unittest.TestCase):
         self.assertEqual(cfg.auth_token, "")
         self.assertTrue(cfg.redact_secrets)
         self.assertEqual(cfg.sources["hermes"], True)
+        self.assertEqual(cfg.sources["opencode"], True)
 
     def test_env_override(self):
         os.environ["AGENT_SEARCH_TOKEN"] = "test-token-123"
@@ -182,6 +184,231 @@ class TestAntigravityIngestor(unittest.TestCase):
             cur = dest_conn.cursor()
             cur.execute("SELECT count(*) FROM messages WHERE agent = 'agy'")
             self.assertEqual(cur.fetchone()[0], 2)
+            dest_conn.close()
+
+class TestOpenCodeIngestor(unittest.TestCase):
+    def test_opencode_v2_and_inline_ingestion(self):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            src_db = os.path.join(tmp_dir, "opencode.db")
+            sconn = sqlite3.connect(src_db)
+            sconn.executescript("""
+                CREATE TABLE project (
+                    id TEXT PRIMARY KEY,
+                    worktree TEXT NOT NULL
+                );
+                CREATE TABLE session_v2 (
+                    id TEXT PRIMARY KEY,
+                    project_id TEXT NOT NULL,
+                    slug TEXT NOT NULL,
+                    directory TEXT NOT NULL,
+                    title TEXT,
+                    model TEXT,
+                    time_created INTEGER NOT NULL,
+                    time_updated INTEGER NOT NULL
+                );
+                CREATE TABLE session_message (
+                    id TEXT PRIMARY KEY,
+                    session_id TEXT NOT NULL,
+                    type TEXT NOT NULL,
+                    seq INTEGER NOT NULL,
+                    time_created INTEGER NOT NULL,
+                    time_updated INTEGER NOT NULL,
+                    data TEXT NOT NULL
+                );
+                CREATE TABLE session_part (
+                    message_id TEXT NOT NULL,
+                    session_id TEXT NOT NULL,
+                    ordinal INTEGER NOT NULL,
+                    type TEXT NOT NULL,
+                    call_id TEXT,
+                    time_created INTEGER NOT NULL,
+                    time_updated INTEGER NOT NULL,
+                    data TEXT NOT NULL,
+                    PRIMARY KEY (message_id, ordinal)
+                );
+            """)
+            sconn.execute("INSERT INTO project VALUES ('p1', '/home/user/proj')")
+
+            # Session 1: modern session_part format (past timestamp for incremental skip check)
+            old_ts_ms = 1700000000000
+            sconn.execute(
+                "INSERT INTO session_v2 VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    "ses_modern",
+                    "p1",
+                    "quiet-wolf",
+                    "/home/user/proj",
+                    "Miyo automation setup",
+                    json.dumps({"id": "qwen4-35b", "providerID": "llama-cluster"}),
+                    old_ts_ms,
+                    old_ts_ms + 5000,
+                ),
+            )
+            sconn.execute(
+                "INSERT INTO session_message VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (
+                    "msg_u1",
+                    "ses_modern",
+                    "user",
+                    1,
+                    old_ts_ms + 1000,
+                    old_ts_ms + 1000,
+                    json.dumps({"text": "Set up a daily note carryover task"}),
+                ),
+            )
+            sconn.execute(
+                "INSERT INTO session_message VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (
+                    "msg_a1",
+                    "ses_modern",
+                    "assistant",
+                    2,
+                    old_ts_ms + 2000,
+                    old_ts_ms + 4000,
+                    json.dumps({"content": []}),
+                ),
+            )
+            sconn.execute(
+                "INSERT INTO session_part VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    "msg_a1",
+                    "ses_modern",
+                    0,
+                    "reasoning",
+                    None,
+                    old_ts_ms + 2100,
+                    old_ts_ms + 2200,
+                    json.dumps({"type": "reasoning", "text": "Internal thought only"}),
+                ),
+            )
+            sconn.execute(
+                "INSERT INTO session_part VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    "msg_a1",
+                    "ses_modern",
+                    1,
+                    "text",
+                    None,
+                    old_ts_ms + 2300,
+                    old_ts_ms + 2400,
+                    json.dumps({"type": "text", "text": "Checking your Miyo folders now."}),
+                ),
+            )
+            sconn.execute(
+                "INSERT INTO session_part VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    "msg_a1",
+                    "ses_modern",
+                    2,
+                    "tool",
+                    "call_1",
+                    old_ts_ms + 2500,
+                    old_ts_ms + 3000,
+                    json.dumps({
+                        "type": "tool",
+                        "name": "shell",
+                        "state": {
+                            "status": "completed",
+                            "input": {"command": "miyo folders"},
+                            "content": [{"type": "text", "text": "/home/user/Obsidian/Journal"}],
+                        },
+                    }),
+                ),
+            )
+
+            # Session 2: legacy inline session_message.data.content with UUID providerID + no title
+            sconn.execute(
+                "INSERT INTO session_v2 VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    "ses_inline",
+                    "p1",
+                    "jolly-sailor",
+                    "/home/user/Obsidian",
+                    None,
+                    json.dumps({"id": "phi4-mini:latest", "providerID": "cdff7d8b-3d9b-4050-a76e-657e8fd22b6e"}),
+                    old_ts_ms,
+                    old_ts_ms + 3000,
+                ),
+            )
+            sconn.execute(
+                "INSERT INTO session_message VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (
+                    "msg_u2",
+                    "ses_inline",
+                    "user",
+                    1,
+                    old_ts_ms + 1000,
+                    old_ts_ms + 1000,
+                    json.dumps({"text": "Consolidate vault topics with key sk-12345678901234567890123456789012"}),
+                ),
+            )
+            sconn.execute(
+                "INSERT INTO session_message VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (
+                    "msg_a2",
+                    "ses_inline",
+                    "assistant",
+                    2,
+                    old_ts_ms + 2000,
+                    old_ts_ms + 2500,
+                    json.dumps({"content": [{"type": "text", "text": "Here is a folder taxonomy."}]}),
+                ),
+            )
+
+            # Session 3: empty session with only model-switched event (should be skipped)
+            sconn.execute(
+                "INSERT INTO session_v2 VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                ("ses_empty", "p1", "empty-slug", "/home/user", None, None, old_ts_ms, old_ts_ms),
+            )
+            sconn.execute(
+                "INSERT INTO session_message VALUES (?, ?, ?, ?, ?, ?, ?)",
+                ("msg_ms", "ses_empty", "model-switched", 1, old_ts_ms, old_ts_ms, json.dumps({})),
+            )
+            sconn.commit()
+            sconn.close()
+
+            dest_conn = sqlite3.connect(":memory:")
+            dest_conn.execute("PRAGMA foreign_keys = ON;")
+            dest_conn.execute("PRAGMA recursive_triggers = ON;")
+            dest_conn.executescript(SCHEMA_SQL)
+
+            ingestor = OpenCodeIngestor(host="test-host", db_path=src_db)
+            indexed = ingestor.ingest(dest_conn)
+
+            # 3 messages from ses_modern (user, assistant, tool) + 2 from ses_inline = 5
+            self.assertEqual(indexed, 5)
+
+            cur = dest_conn.cursor()
+            cur.execute("SELECT native_id, title, model, message_count FROM sessions WHERE agent = 'opencode' ORDER BY native_id")
+            rows = cur.fetchall()
+            self.assertEqual(len(rows), 2)
+            self.assertEqual(rows[0][0], "ses_inline")
+            self.assertEqual(rows[0][2], "phi4-mini:latest")
+            self.assertEqual(rows[0][3], 2)
+            self.assertEqual(rows[1][0], "ses_modern")
+            self.assertEqual(rows[1][1], "Miyo automation setup")
+            self.assertEqual(rows[1][2], "llama-cluster/qwen4-35b")
+            self.assertEqual(rows[1][3], 3)
+
+            # Verify secret redaction and FTS search with agent filter
+            engine = SearchEngine(dest_conn)
+            res = engine.search("miyo folders", agent="opencode")
+            self.assertGreaterEqual(len(res), 1)
+            self.assertEqual(res[0]["agent"], "opencode")
+
+            inline_sess = engine.get_session("test-host:opencode:ses_inline")
+            self.assertIsNotNone(inline_sess)
+            self.assertNotIn("sk-1234", inline_sess["messages"][0]["content"])
+            self.assertIn("[REDACTED_OPENAI_KEY]", inline_sess["messages"][0]["content"])
+
+            # Incremental sync should skip unchanged old sessions
+            indexed_again = ingestor.ingest(dest_conn, force=False)
+            self.assertEqual(indexed_again, 0)
+
+            # Force sync should re-index everything
+            indexed_forced = ingestor.ingest(dest_conn, force=True)
+            self.assertEqual(indexed_forced, 5)
+
             dest_conn.close()
 
 class TestServerAuth(unittest.TestCase):

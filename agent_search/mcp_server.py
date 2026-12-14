@@ -35,7 +35,7 @@ def handle_request(engine: SearchEngine, req: Dict[str, Any]) -> Dict[str, Any]:
                         "name": "fleet_chat_search",
                         "description": (
                             "Search conversational transcripts across AI coding agents (Hermes, Google Antigravity, "
-                            "OpenClaw, Codex, Claude Code) across configured fleet nodes. "
+                            "OpenClaw, Codex, Claude Code, OpenCode) across configured fleet nodes. "
                             "Returns ranked snippets, session titles, agent types, and timestamps."
                         ),
                         "inputSchema": {
@@ -51,8 +51,8 @@ def handle_request(engine: SearchEngine, req: Dict[str, Any]) -> Dict[str, Any]:
                                 },
                                 "agent": {
                                     "type": "string",
-                                    "enum": ["hermes", "agy", "openclaw", "codex", "claude"],
-                                    "description": "Optional agent filter: hermes, agy, openclaw, codex, claude"
+                                    "enum": ["hermes", "agy", "openclaw", "codex", "claude", "opencode"],
+                                    "description": "Optional agent filter: hermes, agy, openclaw, codex, claude, opencode"
                                 },
                                 "project": {
                                     "type": "string",

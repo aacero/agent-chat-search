@@ -4,6 +4,7 @@ from .agy import AntigravityIngestor
 from .openclaw import OpenClawIngestor
 from .codex import CodexIngestor
 from .claude import ClaudeCodeIngestor
+from .opencode import OpenCodeIngestor
 
 __all__ = [
     "BaseIngestor",
@@ -11,5 +12,6 @@ __all__ = [
     "AntigravityIngestor",
     "OpenClawIngestor",
     "CodexIngestor",
-    "ClaudeCodeIngestor"
+    "ClaudeCodeIngestor",
+    "OpenCodeIngestor"
 ]

@@ -11,6 +11,7 @@ from .ingestors.agy import AntigravityIngestor
 from .ingestors.openclaw import OpenClawIngestor
 from .ingestors.codex import CodexIngestor
 from .ingestors.claude import ClaudeCodeIngestor
+from .ingestors.opencode import OpenCodeIngestor
 
 def get_current_hostname() -> str:
     try:
@@ -73,6 +74,14 @@ class FleetCollector:
                 results["claude"] = cl.ingest(dest_conn)
             except Exception as e:
                 results["claude_error"] = str(e)
+
+        # OpenCode
+        if self.sources.get("opencode", True):
+            try:
+                oc_cli = OpenCodeIngestor(self.current_host)
+                results["opencode"] = oc_cli.ingest(dest_conn, force=force)
+            except Exception as e:
+                results["opencode_error"] = str(e)
 
         return results
 
@@ -145,6 +154,25 @@ class FleetCollector:
                     results["openclaw"] = o_ingest.ingest(dest_conn)
             except Exception as e:
                 results["openclaw_error"] = str(e)
+
+        # 4. Sync remote OpenCode opencode.db
+        if self.sources.get("opencode", True):
+            opencode_target = host_cache / "opencode"
+            opencode_target.mkdir(parents=True, exist_ok=True)
+            cmd_opencode = [
+                "rsync", "-e", ssh_opts, "-aqz", "--delete",
+                f"{self.ssh_user}@{remote_host}:~/.local/share/opencode/opencode.db*",
+                str(opencode_target) + "/"
+            ]
+            try:
+                res = subprocess.run(cmd_opencode, capture_output=True, timeout=180)
+                if res.returncode == 0:
+                    oc_db = str(opencode_target / "opencode.db")
+                    if os.path.exists(oc_db):
+                        oc_ingest = OpenCodeIngestor(remote_host, db_path=oc_db)
+                        results["opencode"] = oc_ingest.ingest(dest_conn)
+            except Exception as e:
+                results["opencode_error"] = str(e)
 
         return results
 

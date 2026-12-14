@@ -56,6 +56,7 @@ class Config:
             "openclaw": src_cfg.get("openclaw", True),
             "codex": src_cfg.get("codex", True),
             "claude": src_cfg.get("claude", True),
+            "opencode": src_cfg.get("opencode", True),
         }
 
         # Security

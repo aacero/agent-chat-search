@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agent-chat-search"
-version = "1.1.0"
-description = "Unified, zero-token full-text search across Hermes, Google Antigravity, OpenClaw, Codex, and Claude Code chats"
+version = "1.3.0"
+description = "Unified, zero-token full-text search across Hermes, Google Antigravity, OpenClaw, Codex, Claude Code, and OpenCode chats"
 readme = "README.md"
 authors = [
     { name = "Tony Acero" }
@@ -23,7 +23,8 @@ keywords = [
     "antigravity",
     "openclaw",
     "codex",
-    "claude-code"
+    "claude-code",
+    "opencode"
 ]
 classifiers = [
     "Development Status :: 4 - Beta",

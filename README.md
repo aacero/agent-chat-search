@@ -2,7 +2,7 @@
 
 **Unified, zero-token full-text search across all your AI coding agents and machines.**
 
-Search conversational history, debugging traces, and code diffs across **Hermes Agent**, **Google Antigravity (`agy`)**, **OpenClaw**, **OpenAI Codex**, and **Anthropic Claude Code** spanning your local workstation or an entire Tailscale mesh.
+Search conversational history, debugging traces, and code diffs across **Hermes Agent**, **Google Antigravity (`agy`)**, **OpenClaw**, **OpenAI Codex**, **Anthropic Claude Code**, and **OpenCode CLI** spanning your local workstation or an entire Tailscale mesh.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python: 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
@@ -36,6 +36,7 @@ Developers increasingly work with multiple autonomous coding agents across multi
    * **OpenClaw:** Event-sourced SQLite (`openclaw-agent.sqlite`)
    * **OpenAI Codex CLI:** Thread DB (`state_*.sqlite`) + JSONL rollout transcripts
    * **Anthropic Claude Code:** JSON sessions & project transcripts
+   * **OpenCode CLI:** Relational SQLite (`~/.local/share/opencode/opencode.db`)
 2. **Zero Dependencies:** Pure Python standard library (`sqlite3`, `http.server`, `urllib`, `json`). Zero external packages required.
 3. **Sub-Millisecond Performance:** Backed by SQLite FTS5 with BM25 ranking and context snippet highlighting.
 4. **Tailscale Native:** Operates as a fast, private HTTP/MCP service over your Tailnet, transferring only matching snippets (~2–5 KB per query).
@@ -90,6 +91,7 @@ agent-search --agent hermes "USB watchdog migration"
 agent-search --agent agy "display brightness config"
 agent-search --agent openclaw "onboarding model api key"
 agent-search --agent codex "refactor schema"
+agent-search --agent opencode "miyo automation"
 
 # Filter by speaker role (e.g. only prompts you typed)
 agent-search --role user "hard freeze"

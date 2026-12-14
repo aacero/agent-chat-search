@@ -8,7 +8,7 @@ SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS sessions (
     uid TEXT PRIMARY KEY,               -- {host}:{agent}:{native_id}
     host TEXT NOT NULL,
-    agent TEXT NOT NULL,                -- hermes, agy, openclaw, codex, claude
+    agent TEXT NOT NULL,                -- hermes, agy, openclaw, codex, claude, opencode
     native_id TEXT NOT NULL,
     title TEXT,
     project TEXT,                       -- project path / cwd

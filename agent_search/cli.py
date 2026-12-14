@@ -314,7 +314,7 @@ def cmd_purge(args, conn):
 def main():
     cfg = get_config()
     parser = argparse.ArgumentParser(
-        description="Unified search across Hermes, Google Antigravity, OpenClaw, Codex, and Claude Code chats."
+        description="Unified search across Hermes, Google Antigravity, OpenClaw, Codex, Claude Code, and OpenCode chats."
     )
     parser.add_argument("--config", help="Path to config.toml")
     parser.add_argument("--server-url", help="Override central search server URL")
@@ -327,7 +327,7 @@ def main():
     search_parser.add_argument("query", nargs="+", help="Search keywords or phrase")
     search_parser.add_argument("--local-only", "--local", action="store_true", help="Only search local database")
     search_parser.add_argument("--host", help="Filter by host")
-    search_parser.add_argument("--agent", choices=["hermes", "agy", "openclaw", "codex", "claude"], help="Filter by agent")
+    search_parser.add_argument("--agent", choices=["hermes", "agy", "openclaw", "codex", "claude", "opencode"], help="Filter by agent")
     search_parser.add_argument("--project", help="Filter by project substring")
     search_parser.add_argument("--role", choices=["user", "assistant", "tool"], help="Filter by role")
     search_parser.add_argument("--limit", type=int, default=15, help="Max results (default: 15)")
