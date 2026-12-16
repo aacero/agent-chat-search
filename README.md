@@ -9,6 +9,7 @@ Search conversational history, debugging traces, and code diffs across **Hermes 
 [![CI](https://github.com/aacero/agent-chat-search/actions/workflows/test.yml/badge.svg)](https://github.com/aacero/agent-chat-search/actions/workflows/test.yml)
 [![Architecture: Local--First](https://img.shields.io/badge/architecture-local--first-green.svg)]()
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen.svg)]()
+[![Blog](https://img.shields.io/badge/Blog-The%20Lapsed%20Academic's%20Workbench-58a6ff)](https://aacero.github.io/blog/)
 
 ---
 
