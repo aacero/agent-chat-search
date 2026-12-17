@@ -1,15 +1,23 @@
-# agent-chat-search
+<div align="center">
+  <a href="https://aacero.github.io/blog/">
+    <img src="docs/media/la-owl.png" alt="The Lapsed Academic's Workbench" width="200">
+  </a>
 
-**Unified, zero-token full-text search across all your AI coding agents and machines.**
+  <h1>agent-chat-search</h1>
+
+  <p><strong>Unified, zero-token full-text search across all your AI coding agents and machines.</strong></p>
+
+  <p>
+    <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
+    <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/python-3.8+-blue.svg" alt="Python: 3.8+"></a>
+    <a href="https://github.com/aacero/agent-chat-search/actions/workflows/test.yml"><img src="https://github.com/aacero/agent-chat-search/actions/workflows/test.yml/badge.svg" alt="CI"></a>
+    <img src="https://img.shields.io/badge/architecture-local--first-green.svg" alt="Architecture: Local-First">
+    <img src="https://img.shields.io/badge/dependencies-zero-brightgreen.svg" alt="Zero Dependencies">
+    <a href="https://aacero.github.io/blog/"><img src="https://img.shields.io/badge/Blog-The%20Lapsed%20Academic's%20Workbench-58a6ff" alt="Blog"></a>
+  </p>
+</div>
 
 Search conversational history, debugging traces, and code diffs across **Hermes Agent**, **Google Antigravity (`agy`)**, **OpenClaw**, **OpenAI Codex**, **Anthropic Claude Code**, and **OpenCode CLI** spanning your local workstation or an entire Tailscale mesh.
-
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Python: 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
-[![CI](https://github.com/aacero/agent-chat-search/actions/workflows/test.yml/badge.svg)](https://github.com/aacero/agent-chat-search/actions/workflows/test.yml)
-[![Architecture: Local--First](https://img.shields.io/badge/architecture-local--first-green.svg)]()
-[![Zero Dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen.svg)]()
-[![Blog](https://img.shields.io/badge/Blog-The%20Lapsed%20Academic's%20Workbench-58a6ff)](https://aacero.github.io/blog/)
 
 ---
 
